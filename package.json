@@ -39,5 +39,8 @@
     "jest-measure": "latest",
     "jwks-rsa": "latest",
     "mongoose": "^6.10.0"
+  },
+  "devDependencies": {
+    "artillery": "2.0.21"
   }
 }
