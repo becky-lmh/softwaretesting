@@ -1,6 +1,6 @@
 require('dotenv').config();
 
-const {authenticateToken} = require("./auth");
+const {authenticateToken,validateJson,requireDb} = require("./auth");
 
 const user = require("../models/user");
 const User = user.User;
@@ -9,6 +9,7 @@ const order = require("../models/order");
 const Order = order.Order;
 
 module.exports = (app) => {
+  app.use(requireDb);
 
   /* Get orders of any user. */
   app.get("/orders/user/:userID", authenticateToken, async (req, res) => {
@@ -73,7 +74,7 @@ module.exports = (app) => {
   });
 
   /* Add a new order. Admins can NOT add orders for other members. */
-  app.post("/order", authenticateToken, async (req, res) => {
+  app.post("/order", authenticateToken, validateJson, async (req, res) => {
     try {
       const newOrder = new Order({ ...req.body });
       newOrder.user = req.user.id;
@@ -96,7 +97,7 @@ module.exports = (app) => {
   });
 
   /* Update an *EXISTING* order. Admins CAN update orders of other members. */
-  app.put("/order", authenticateToken, async (req, res) => {
+  app.put("/order", authenticateToken, validateJson,async (req, res) => {
     try {
       const id = req.body._id;
       const orderFound = await Order.findOne({ _id: id });

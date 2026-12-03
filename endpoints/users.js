@@ -9,14 +9,15 @@ const User = user.User;
 const order = require("../models/order");
 const Order = order.Order;
 
-const {authenticateToken} = require("./auth");
+const {authenticateToken,validateJson,requireDb} = require("./auth");
 
 module.exports = (app) => {
+  app.use(requireDb);
 
   /****** User Authentication Tasks. ******/
 
   /* Register a new user */
-  app.post("/register", async (req, res) => {
+  app.post("/register", validateJson, async (req, res) => {
   try {
     // TODO: Check if it can be removed.
     // If email is in bad form, return 400.
@@ -47,12 +48,12 @@ module.exports = (app) => {
   });
 
   /* Authenticate a user. */
-  app.post("/login", async (req, res) => {
+  app.post("/login", validateJson, async (req, res) => {
     try{
       User.findOne({ email: req.body.email }).exec((error, user) => {
         if (error) {
           res.status(500).send({
-            message: err
+            message: error
           });
           return;
         }
@@ -132,7 +133,7 @@ module.exports = (app) => {
         });
       }
       const { userID } = req.params;
-      const userFound = await User.findOne({ user: userID });
+      const userFound = await User.findOne({ _id: userID });
       return res.status(200).json(userFound);
     } catch(error) {
       console.log(error);
@@ -151,11 +152,21 @@ module.exports = (app) => {
             "message": "Unauthorized Access."
         });
       }
+
       const { userID } = req.params;
       const userFound = await User.findOne({ _id: userID });
+
       if(userFound.role === "Admin") {
         return res.status(403).json({
             "message": "Unauthorized Access - Admins can not delete admins."
+        });
+      }
+
+      // Check if user has any orders
+      const userOrders = await Order.find({ user: userID });
+      if(userOrders.length > 0) {
+        return res.status(400).json({
+            "message": "User has existing orders. Delete orders first."
         });
       }
 
@@ -184,7 +195,7 @@ module.exports = (app) => {
   });
 
   /* Update information of self user. */
-  app.put("/me", authenticateToken, async (req, res) => {
+  app.put("/me", authenticateToken, validateJson, async (req, res) => {
     try {
       const userFound = await User.findOne({ _id: req.user.id });
       if(userFound) {
@@ -207,26 +218,5 @@ module.exports = (app) => {
       });
     }
   });
-
-  /* Get information of a user. */
-  app.get("/user/:userID", authenticateToken, async (req, res) => {
-    try{
-
-      // This is an admin-only operation.
-      if(req.user.role !== "Admin") {
-        return res.status(403).json({
-          "message": "Unauthorized Access."
-        });
-      }
-
-      const { userID } = req.params;
-      const userFound = await User.findOne({ user: userID });
-      return res.status(200).json(userFound);
-    } catch(error) {
-      console.log(error);
-      return res.status(400).json({
-        "message": "Bad Request."
-      });
-    }
-  });   
+ 
 };

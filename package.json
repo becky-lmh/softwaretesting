@@ -5,14 +5,24 @@
   "main": "server.js",
   "scripts": {
     "test-unit": "DOTENV_CONFIG_PATH=.env jest --setupFiles dotenv/config -- __tests__/app/app.unit.test.js --forceExit",
+    "test-model": "DOTENV_CONFIG_PATH=.env jest --setupFiles dotenv/config -- __tests__/model/model.order.test.js --forceExit",
     "test-performance": "DOTENV_CONFIG_PATH=.env jest --setupFiles dotenv/config -- __tests__/app/app.performance.test.js",
+    "test-perf-large": "DOTENV_CONFIG_PATH=.env jest --setupFiles dotenv/config -- __tests__/app/app.large-orders-perf.test.js --forceExit",
     "test-db": "DOTENV_CONFIG_PATH=.env jest --setupFiles dotenv/config -- __tests__/db/db.test.js --forceExit",
     "test-api-admin": "DOTENV_CONFIG_PATH=.env jest --setupFiles dotenv/config -- __tests__/api/api.users-admin.test.js --forceExit",
     "test-api-simple": "DOTENV_CONFIG_PATH=.env jest --setupFiles dotenv/config -- __tests__/api/api.users-simple.test.js --forceExit",
     "test-api-generic": "DOTENV_CONFIG_PATH=.env jest --setupFiles dotenv/config -- __tests__/api/api.users-generic.test.js --forceExit",
+    "test-api-admin-data": "DOTENV_CONFIG_PATH=.env jest --setupFiles dotenv/config -- __tests__/api/api.users-admin-data.test.js --forceExit",
+    "test-api-input-validation": "DOTENV_CONFIG_PATH=.env jest --setupFiles dotenv/config -- __tests__/api/api.input-validation.test.js --forceExit",
+    "test-inprocess-db-failure": "DOTENV_CONFIG_PATH=.env jest --setupFiles dotenv/config -- __tests__/inprocess/inprocess.db-failure.test.js --forceExit",
     "test": "DOTENV_CONFIG_PATH=.env jest --setupFiles dotenv/config  --forceExit && node db-cleanup.js",
     "performance": "artillery run __tests__/performance/performance-test.yml --output performance.json && node db-cleanup.js",
-    "report": "artillery report --output performance.html logs/performance.json"
+    "report": "artillery report --output performance.html logs/performance.json",
+    "performance-normal": "artillery run -e normal __tests__/performance/performance-getorders.yml --output logs/performance-normal.json; status=$?; node db-cleanup.js; exit $status",
+    "performance-heavy": "artillery run -e heavy __tests__/performance/performance-getorders.yml --output logs/performance-heavy.json; status=$?; node db-cleanup.js; exit $status",
+    "report-normal": "artillery report --output logs/performance-normal.html logs/performance-normal.json",
+    "report-heavy": "artillery report --output logs/performance-heavy.html logs/performance-heavy.json",
+    "coverage-server": "c8 --reporter=text --reporter=html --include=\"endpoints/**\" --include=\"models/**\" --include=server.js node server.js"
   },
   "keywords": [
     "software",
@@ -31,16 +41,18 @@
     "dotenv": "latest",
     "express": "^4.19.2",
     "express-flash": "latest",
-    "jsonwebtoken": "latest",
     "express-jwt": "^8.4.1",
     "express-session": "latest",
     "express-validator": "latest",
     "jest": "latest",
     "jest-measure": "latest",
+    "jsonwebtoken": "latest",
     "jwks-rsa": "latest",
     "mongoose": "^6.10.0"
   },
   "devDependencies": {
-    "artillery": "2.0.21"
+    "artillery": "2.0.21",
+    "c8": "^12.0.0",
+    "supertest": "^7.3.2"
   }
 }

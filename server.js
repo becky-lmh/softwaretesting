@@ -33,6 +33,20 @@ const start = async () => {
   }
 };
 
+// Exit cleanly so c8 can get coverage data
+const shutdown = async () => {
+  await mongoose.connection.close();
+  process.exit(0);
+};
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);
+
+// Git Bash on Windows kills Node on Ctrl+C without a SIGINT, so also allow
+// typing "q" + Enter in the server terminal to stop cleanly.
+process.stdin.on("data", (data) => {
+  if (data.toString().trim() === "q") shutdown();
+});
+
 mongoose.set('strictQuery', true);
 
 start();

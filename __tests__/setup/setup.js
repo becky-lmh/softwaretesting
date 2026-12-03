@@ -11,7 +11,7 @@ module.exports = async () => {
   await axios.post(prepare("/register"), {
     "name": "Admin",
     "role": "Admin",
-    "email": "testadmin@test.com",
+    "email": "test@test.com",
     "password": "12345",
     "address": "Somewhere 10"
   });
@@ -19,7 +19,7 @@ module.exports = async () => {
   await axios.post(prepare("/register"), {
     "name": "Admin2",
     "role": "Admin",
-    "email": "testadmin2@test.com",
+    "email": "test2@test.com",
     "password": "12345",
     "address": "Somewhere 10"
   });

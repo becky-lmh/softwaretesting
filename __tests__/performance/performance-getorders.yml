@@ -1,0 +1,67 @@
+config:
+  target: "http://localhost:3000"
+  processor: "./performance-helper.js"
+  plugins:
+    expect: 
+      reportFailuresAsErrors: true
+    metrics-by-endpoint:
+      # Group metrics by request name rather than URL.
+      # To focus per-scenario, set this to false.
+      useOnlyRequestNames: true
+
+  environments:
+    normal:
+      phases:
+        - { name: warm-up, duration: 10, arrivalRate: 5 }
+        - { name: normal,  duration: 60, arrivalRate: 20 }
+      plugins:
+        ensure:
+          thresholds:
+            - http.response_time.p95: 500
+            - http.response_time.mean: 200
+          maxErrorRate: 1
+
+    heavy:
+      phases:
+        - { name: warm-up, duration: 10,  arrivalRate: 5 }
+        - { name: ramp,    duration: 180, arrivalRate: 20, rampTo: 400 }
+
+before:
+  flow:
+    - post:
+        url: "/register"
+        json: { name: "Perf Admin", role: "Admin", email: "test-perf@test.com", password: "12345", address: "123 road" }
+        expect:
+          - statusCode: [201, 409]     # created, or already exists from a previous run
+    - post:
+        url: "/login"
+        json: { email: "test-perf@test.com", password: "12345" }
+        capture:
+          - { json: "$.accessToken", as: "token" }
+          - { json: "$.user.id",     as: "userId" }
+    
+    # Add 10 orders for the user
+    - loop:
+        - post:
+            url: "/order"
+            headers: { Authorization: "Bearer {{ token }}" }
+            json: { type: "Box1", description: "{Test Order - Perf}" }
+            expect:
+              - statusCode: 201
+        - post:
+            url: "/order"
+            headers: { Authorization: "Bearer {{ token }}" }
+            json: { type: "Box2", description: "{Test Order - Perf}" }
+            expect:
+              - statusCode: 201
+      count: 10
+ 
+scenarios:
+  - name: "Get user orders"
+    flow:
+      - get:
+          name: "GET /orders/user/:id"
+          url: "/orders/user/{{ userId }}"
+          headers: { Authorization: "Bearer {{ token }}" }
+          expect:
+            - statusCode: 200

@@ -1,5 +1,6 @@
 require('dotenv').config();
 
+const mongoose = require("mongoose");
 var jwt = require("jsonwebtoken");
 
 const user = require("../models/user");
@@ -33,6 +34,22 @@ const authenticateToken = (req, res, next) => {
   });
 }
 
+const validateJson = (req, res, next) => {
+  if (!req.is("application/json")) {
+    return res.status(415).json({ message: "Content-Type must be application/json." });
+  }
+  next();
+}
+
+const requireDb = (req, res, next) => {
+  if (mongoose.connection.readyState !== 1) {   // 1 = connected
+    return res.status(503).json({ message: "Service unavailable: database connection lost." });
+  }
+  next();
+};
+
 module.exports = {
-  authenticateToken: authenticateToken
+  authenticateToken: authenticateToken,
+  validateJson: validateJson,
+  requireDb: requireDb
 };

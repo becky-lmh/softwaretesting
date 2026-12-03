@@ -10,6 +10,7 @@ const OrderSchema = new mongoose.Schema({
   },
   description: {
     type: String,
+    default: 'Test order',
     required: false,
   },
 

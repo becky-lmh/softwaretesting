@@ -1,5 +1,5 @@
 const axios = require("axios");
-const {prepare} = require("../setup/test-helper");
+const {prepare, api} = require("../setup/test-helper");
 
 describe("Admin User Tests", () => {
 
@@ -59,11 +59,17 @@ describe("Admin User Tests", () => {
     expect(response.status).toEqual(200);
   });
 
+    it("should get user info of another user", async () => {
+      const { id } = userLogin.data.user;
+      const response = await axios.get(prepare("/user/" + id), adminConfig);
+      expect(response.data.email).toEqual(userLogin.data.user.email);
+      expect(response.status).toEqual(200);
+  });
+
   it("should hit admin user error", async () => {
-    await axios.get(prepare("/user/nouser"), adminConfig).catch(error => {
-      // Unauthorized - nouser does not exist.
-      expect(error.response.status).toEqual(403);
-    });
+    // nouser is a bad request, so an error is expected
+    const res = await api.get(prepare("/user/nouser"), adminConfig);
+    expect(res.status).toEqual(400);
   });
 
 
@@ -79,7 +85,6 @@ describe("Admin User Tests", () => {
     // Get previously inserted object and check.
     const responseOrders = await axios.get(prepare("/order/" + _id), adminConfig);
     expect(responseOrders.data.type).toEqual("Box2");
-
   });
 
   it("should delete a simple user", async () => {
@@ -89,10 +94,9 @@ describe("Admin User Tests", () => {
   });
 
   it("should fail to delete an admin user", async () => {
-    await axios.delete(prepare("/user/" + admin2Login.data.user.id), adminConfig).catch(error => {
-      // Unauthorized.
-      expect(error.response.status).toEqual(403);
-    });
+    const res = await api.delete(prepare("/user/" + admin2Login.data.user.id), adminConfig);
+    // Unauthorized.
+    expect(res.status).toEqual(403);
   });
   
   // Other potential cases for testing. Leaving this as TODO.
