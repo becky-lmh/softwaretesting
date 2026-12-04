@@ -80,11 +80,26 @@ Result: p95 was 222ms
 
 The performance metrics suggest that the app is able to handle high loads and large requests.
 
+### Results from Code Coverage
+Using c8 package, the coverage of the tests using the Jest framework can be calculated (see table below). Note: this table doesn't include the coverage from the in process db failure test as c8 can only measure the server processes while the in-process runs inside of Jest's own process.
+
+| File                  | Statements | **Branches** | Functions |
+| --------------------- | ---------- | ------------ | --------- |
+| `server.js`           | 84.3%      | 75.0%        | 100%      |
+| `endpoints/auth.js`   | 90.9%      | 86.7%        | 100%      |
+| `endpoints/users.js`  | 81.5%      | 75.0%        | 100%      |
+| `endpoints/orders.js` | **67.6%**  | **57.7%**    | 100%      |
+| `models/*.js`         | 100%       | 100%         | 100%      |
+| **All endpoints**     | **77.9%**  | **71.4%**    | **100%**  
+ 
+
 ## Evaluation of Results
 After the tests were implemented, 4 of the 9 tests  were failing. This suggests that there were either defects in the code of the tests were not well defined. As a a developer, I looked into the failing tests and fixed the related code to ensure that the user story requirements were being met.
 
 With the newly added tests, the results give good evidence that the requirements are met. The functional tests show that the app is behaving as expected and the integration tests show good robustness. The performance metrics are able to show that we meet key metrics but this could be improved with more runs of the performance tests to get more accurate values. In addition, performance metrics will be different on different machines so they may not be reproducible. 
 
 Most of my tests were either optmistic or simplifications which means that I could still miss real defects. The  functional tests are optimistic by nature as I selected a finite number of test cases that I assume will catch all the bugs. While developing the tests, it was clear that some real defects were missed as the test cases weren't defined for every edge case. Increasing the number of optimistic tests and simplification tests would help improve confidence that the requirement were met. Another way to improve confidence in the testing is to add pessimistic tests such as mutation testing that would flag code patterns that could cause issues.  Mutation would have likely caught the issues where the catch portion of the try catch in the tests weren't being implemented. These issues could then be verified if they were real defects or just a false alarm. The middleware I added for 'validateJson' and 'requireDb' are pessimistic in their logic as they are very conservative in their checks. If the body is not a JSON type or the db is down, it would raise an error. 
+
+The coverage is 77.9% for statements, 71% for branches and 100% for functions. The 100% function coverage means each route has ran at least once. The uncovered statements and branches are mostly error branches that haven't been fully asserted. However, coverage metrics must be used in conjunction with the code. The coverage can be misleading as it verifies that lines of code have run but they don't validate that the lines of code are doing what you expect it to do. Some developers may try to write tests just to improve test coverage but it may not add any beneficial checks that the code meets requirements. The worries with code coverage not being enough can be remedied by doing different types of testing. Mutation testing is a way of changing some parts of the code and seeing if the mutant still passes. It allows the developer to write tests that check that the tests themselves are applying logic correctly.
 
 
